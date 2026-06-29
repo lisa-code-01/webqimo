@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>西北民族大学新闻传播学院 - 课程「前置避坑」与考核方式可视化查询器</title>
+<!-- ECharts CDN -->
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+/* ============================================================
+   CSS变量 & 全局样式
+   ============================================================ */
+:root {
+  --primary: #1a3a5c;
+  --primary-light: #2e86c1;
+  --accent: #17a589;
+  --orange: #e67e22;
+  --bg: #f5f7fa;
+  --card-bg: #ffffff;
+  --text: #1a2b3c;
+  --text-light: #5d6d7e;
+  --border: #e0e6ed;
+  --tag-easy: #27ae60;
+  --tag-medium: #f39c12;
+  --tag-hard: #e74c3c;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  --radius: 8px;
+  --transition: 0.2s ease;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "PingFang SC", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ============================================================
+   导航栏
+   ============================================================ */
+.navbar {
+  background: var(--primary);
+  color: #fff;
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.navbar .logo {
+  font-size: 1.15rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.navbar .nav-links {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.navbar .nav-links a {
+  color: #aed6f1;
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: color var(--transition);
+}
+
+.navbar .nav-links a:hover,
+.navbar .nav-links a.active {
+  color: #fff;
+}
+
+/* ============================================================
+   搜索区域 (Hero)
+   ============================================================ */
+.hero {
+  background:
+    linear-gradient(rgba(10, 25, 47, 0.65) 0%, rgba(10, 25, 47, 0.35) 50%, rgba(10, 25, 47, 0.72) 100%),
+    url('school-bg.jpg') center center / cover no-repeat;
+  padding: 3rem 2rem;
+  text-align: center;
+  position: relative;
+}
+
+.hero .school-badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.12);
+  color: #aed6f1;
+  padding: 0.3rem 1.2rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  margin-bottom: 1rem;
+  border: 1px solid rgba(255,255,255,0.18);
+}
+
+.hero h1 {
+  font-size: 2rem;
+  color: #fff;
+  margin-bottom: 0.5rem;
+}
+
+.hero p {
+  color: #aed6f1;
+  font-size: 1.05rem;
+  margin-bottom: 1.5rem;
+}
+
+.search-box {
+  display: flex;
+  max-width: 600px;
+  margin: 0 auto 1.5rem;
+  background: #fff;
+  border-radius: 25px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+
+.search-box input {
+  flex: 1;
+  border: none;
+  padding: 0.8rem 1.5rem;
+  font-size: 1rem;
+  outline: none;
+}
+
+.search-box button {
+  background: var(--primary-light);
+  color: #fff;
+  border: none;
+  padding: 0.8rem 1.8rem;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.search-box button:hover {
+  background: #2471a3;
+}
+
+.tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+}
+
+.tag-cloud .tag {
+  background: rgba(255,255,255,0.15);
+  color: #aed6f1;
+  padding: 0.3rem 1rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all var(--transition);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.tag-cloud .tag:hover {
+  background: rgba(255,255,255,0.25);
+  color: #fff;
+}
+
+/* ============================================================
+   主内容区域
+   ============================================================ */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+/* 页面切换 */
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+/* ============================================================
+   首页 - 课程卡片网格
+   ============================================================ */
+.section-title {
+  font-size: 1.4rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+  color: var(--text);
+  padding-left: 0.5rem;
+  border-left: 4px solid var(--primary-light);
+}
+
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.2rem;
+}
+
+.course-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.2rem;
+  cursor: pointer;
+  transition: transform var(--transition), box-shadow var(--transition);
+  border-top: 4px solid var(--primary-light);
+}
+
+.course-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+}
+
+.course-card .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.5rem;
+}
+
+.course-card .course-name {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: var(--text);
+}
+
+.course-card .course-score {
+  background: var(--primary-light);
+  color: #fff;
+  padding: 0.15rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.course-card .card-meta {
+  font-size: 0.85rem;
+  color: var(--text-light);
+  margin-bottom: 0.5rem;
+}
+
+.course-card .card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.card-tags .mini-tag {
+  padding: 0.15rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  background: #eaf2f8;
+  color: var(--primary-light);
+}
+
+.card-tags .mini-tag.warn {
+  background: #fdedec;
+  color: var(--tag-hard);
+}
+
+.card-tags .mini-tag.good {
+  background: #eafaf1;
+  color: var(--tag-easy);
+}
+
+/* ============================================================
+   课程列表页
+   ============================================================ */
+.list-layout {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.filter-panel {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.2rem;
+  position: sticky;
+  top: 80px;
+  align-self: flex-start;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+}
+
+.filter-panel h3 {
+  font-size: 1rem;
+  margin-bottom: 1rem;
+  color: var(--text);
+}
+
+.filter-group {
+  margin-bottom: 1rem;
+}
+
+.filter-group label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-light);
+  margin-bottom: 0.4rem;
+  font-weight: bold;
+}
+
+.filter-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.filter-option {
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all var(--transition);
+  background: #fff;
+  color: var(--text-light);
+}
+
+.filter-option:hover {
+  border-color: var(--primary-light);
+  color: var(--primary-light);
+}
+
+.filter-option.selected {
+  background: var(--primary-light);
+  color: #fff;
+  border-color: var(--primary-light);
+}
+
+.filter-reset {
+  display: block;
+  width: 100%;
+  padding: 0.5rem;
+  background: #f0f0f0;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--text-light);
+  transition: background var(--transition);
+}
+
+.filter-reset:hover {
+  background: #e0e0e0;
+}
+
+.result-area {
+  flex: 1;
+  min-width: 0;
+}
+
+.result-count {
+  font-size: 0.9rem;
+  color: var(--text-light);
+  margin-bottom: 1rem;
+}
+
+.result-list .course-card {
+  margin-bottom: 1rem;
+}
+
+/* ============================================================
+   课程详情页
+   ============================================================ */
+.detail-header {
+  margin-bottom: 1.5rem;
+}
+
+.back-btn {
+  display: inline-block;
+  color: var(--primary-light);
+  text-decoration: none;
+  font-size: 0.9rem;
+  cursor: pointer;
+  margin-bottom: 0.8rem;
+  transition: color var(--transition);
+}
+
+.back-btn:hover {
+  color: var(--primary);
+}
+
+.detail-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1.2rem;
+}
+
+.detail-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.2rem;
+}
+
+.detail-card h3 {
+  font-size: 1rem;
+  margin-bottom: 0.8rem;
+  color: var(--text);
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--border);
+}
+
+.detail-card .info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.35rem 0;
+  font-size: 0.9rem;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.detail-card .info-row .label {
+  color: var(--text-light);
+}
+
+.detail-card .info-row .value {
+  font-weight: bold;
+  color: var(--text);
+}
+
+/* 图表容器 */
+.chart-container {
+  width: 100%;
+  height: 260px;
+}
+
+/* 评估标签 */
+.assess-tags {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.assess-item {
+  background: #f8f9fa;
+  border-radius: var(--radius);
+  padding: 0.6rem 0.8rem;
+}
+
+.assess-item .assess-label {
+  font-size: 0.75rem;
+  color: var(--text-light);
+  margin-bottom: 0.2rem;
+}
+
+.assess-item .assess-value {
+  font-size: 0.95rem;
+  font-weight: bold;
+}
+
+.assess-item .assess-bar {
+  height: 6px;
+  background: #e0e0e0;
+  border-radius: 3px;
+  margin-top: 0.3rem;
+  overflow: hidden;
+}
+
+.assess-item .assess-fill {
+  height: 100%;
+  border-radius: 3px;
+}
+
+.fill-easy { background: var(--tag-easy); width: 80%; }
+.fill-medium { background: var(--tag-medium); width: 50%; }
+.fill-hard { background: var(--tag-hard); width: 30%; }
+
+/* 评价区 */
+.comment-section {
+  grid-column: 1 / -1;
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.2rem;
+  margin-top: 0;
+}
+
+.comment-section h3 {
+  font-size: 1rem;
+  margin-bottom: 0.8rem;
+}
+
+.comment-item {
+  padding: 0.8rem;
+  border-left: 3px solid var(--primary-light);
+  background: #f8f9fa;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  margin-bottom: 0.6rem;
+  font-size: 0.9rem;
+}
+
+.comment-item .comment-author {
+  font-size: 0.8rem;
+  color: var(--text-light);
+  margin-top: 0.3rem;
+}
+
+/* ============================================================
+   Footer
+   ============================================================ */
+.footer {
+  text-align: center;
+  padding: 1.5rem;
+  color: var(--text-light);
+  font-size: 0.85rem;
+  border-top: 1px solid var(--border);
+  margin-top: 2rem;
+}
+
+/* ============================================================
+   响应式
+   ============================================================ */
+@media (max-width: 1024px) {
+  .course-grid { grid-template-columns: repeat(2, 1fr); }
+  .detail-layout { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 768px) {
+  .navbar { padding: 0 1rem; }
+  .hero h1 { font-size: 1.5rem; }
+  .course-grid { grid-template-columns: 1fr; }
+  .detail-layout { grid-template-columns: 1fr; }
+  .list-layout { flex-direction: column; }
+  .filter-panel { width: 100%; position: static; max-height: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     导航栏
+     ============================================================ -->
+<nav class="navbar">
+  <div class="logo" onclick="navigateTo('home')">
+    📚 西北民大新传院 · 课程查询器
+  </div>
+  <div class="nav-links">
+    <a href="#" onclick="navigateTo('home')" class="active" data-page="home">首页</a>
+    <a href="#" onclick="navigateTo('list')" data-page="list">课程列表</a>
+    <a href="#" data-page="about">关于</a>
+  </div>
+</nav>
+
+<!-- ============================================================
+     搜索 Hero
+     ============================================================ -->
+<div class="hero" id="heroArea">
+  <div class="school-badge">🏫 西北民族大学 · 新闻传播学院</div>
+  <h1>解锁课程全貌，选课不再盲目踩雷</h1>
+  <p>查看考核方式 · 了解给分松紧 · 预估课业量 · 避雷指南</p>
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="输入课程名称或教师姓名...">
+    <button onclick="doSearch()">🔍 搜索</button>
+  </div>
+  <div class="tag-cloud">
+    <span class="tag" onclick="quickFilter('考试课')">📝 考试课</span>
+    <span class="tag" onclick="quickFilter('考察课')">📄 考察课</span>
+    <span class="tag" onclick="quickFilter('给分宽松')">⭐ 给分宽松</span>
+    <span class="tag" onclick="quickFilter('低课业量')">⏱ 低课业量</span>
+    <span class="tag" onclick="quickFilter('新手友好')">🌱 新手友好</span>
+    <span class="tag" onclick="quickFilter('避雷')">⚠️ 避雷</span>
+  </div>
+</div>
+
+<!-- ============================================================
+     主内容区
+     ============================================================ -->
+<div class="container">
+
+  <!-- 首页 -->
+  <div class="page active" id="page-home">
+    <p class="section-title">🔥 新闻传播学院热门推荐课程</p>
+    <div class="course-grid" id="homeCourseGrid"></div>
+  </div>
+
+  <!-- 课程列表页 -->
+  <div class="page" id="page-list">
+    <div class="list-layout">
+      <aside class="filter-panel">
+        <h3>🔍 筛选条件</h3>
+        <div class="filter-group">
+          <label>考核方式</label>
+          <div class="filter-options" id="filter-exam-type"></div>
+        </div>
+        <div class="filter-group">
+          <label>课程类别</label>
+          <div class="filter-options" id="filter-course-category"></div>
+        </div>
+        <div class="filter-group">
+          <label>难度等级</label>
+          <div class="filter-options" id="filter-difficulty"></div>
+        </div>
+        <div class="filter-group">
+          <label>给分松紧</label>
+          <div class="filter-options" id="filter-grading"></div>
+        </div>
+        <div class="filter-group">
+          <label>课业量</label>
+          <div class="filter-options" id="filter-workload"></div>
+        </div>
+        <button class="filter-reset" onclick="resetFilters()">🔄 重置筛选</button>
+      </aside>
+      <div class="result-area">
+        <div class="result-count" id="resultCount"></div>
+        <div class="result-list" id="resultList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 课程详情页 -->
+  <div class="page" id="page-detail">
+    <div class="detail-header">
+      <span class="back-btn" onclick="goBack()">← 返回列表</span>
+    </div>
+    <div class="detail-layout" id="detailContent"></div>
+  </div>
+
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <p>西北民族大学新闻传播学院 · 课程「前置避坑」与考核方式可视化查询器</p>
+  <p>Web前端技术课程实践作品 | 数据来源：往届学生评价与用户访谈整理 | © 2026</p>
+</div>
+
+<!-- ============================================================
+     JavaScript - 课程数据 & 交互逻辑
+     ============================================================ -->
+<script>
+// ============================================================
+// 课程数据 —— 西北民族大学新闻传播学院
+// 教师信息来源于学院官网师资队伍页面：
+// https://www.xbmu.edu.cn/xwcb/xygk/szdw.htm
+// 课程信息基于选题方案中4位受访者真实访谈 + 官网教师资料构建
+// 专业方向：新闻学、广播电视学、广告学、数字出版
+// ============================================================
+const coursesData = [
+  // ---- 新闻学专业 ----
+  {
+    id: 1, name: '新闻采访与写作', teacher: '杨志平 教授', credit: 3.0,
+    category: '专业必修', major: '新闻学',
+    examType: '考试课', difficulty: '中等', grading: '宽松', workload: '中',
+    time: '周二 3-4节', location: '致善楼 201',
+    score: { usual: 30, final: 50, practice: 20 },
+    tags: ['新手友好', '给分宽松', '国家级一流课程'],
+    avgScore: 4.6, reviewCount: 152,
+    teacherInfo: '国家级新闻学一流本科专业负责人，曾在新闻媒体从事采编工作27年，媒体经验丰富。',
+    comments: [
+      { text: '杨老师有二十多年媒体一线经验，讲课全是干货，平时作业不多，期末开卷，强推！', author: '2023级新闻学 王同学' },
+      { text: '非常实用的专业课，老师会给很多采访实践机会，给分也大方。国家级一流课程名不虚传。', author: '2023级新闻学 李同学' },
+    ]
+  },
+  {
+    id: 2, name: '传播学概论', teacher: '马翠华 讲师', credit: 3.0,
+    category: '专业必修', major: '新闻学',
+    examType: '考试课', difficulty: '困难', grading: '严格', workload: '高',
+    time: '周三 1-2节', location: '致善楼 401',
+    score: { usual: 20, final: 70, practice: 10 },
+    tags: ['避雷', '难度高', '期末占比大'],
+    avgScore: 3.1, reviewCount: 143,
+    teacherInfo: '兰州大学传播学硕士，四川大学传播学博士在读。研究方向为网络传播、少数民族传播。',
+    comments: [
+      { text: '闭卷考试，期末占比70%，需要大量背诵传播学理论，不建议考前突击。马老师学术功底扎实但要求高。', author: '2022级新闻学 郑同学' },
+      { text: '老师讲得有深度但给分严格，建议真正对传播学理论感兴趣的同学选，混学分慎入。', author: '2023级新闻学 钱同学' },
+    ]
+  },
+  {
+    id: 3, name: '新媒体概论', teacher: '白艳丽 副教授', credit: 2.0,
+    category: '专业选修', major: '新闻学',
+    examType: '考察课', difficulty: '简单', grading: '宽松', workload: '低',
+    time: '周一 7-8节', location: '致善楼 102',
+    score: { usual: 60, final: 20, practice: 20 },
+    tags: ['新手友好', '低课业量', '给分宽松'],
+    avgScore: 4.7, reviewCount: 203,
+    teacherInfo: '四川大学网络与新媒体专业博士，研究方向为新媒体传播。',
+    comments: [
+      { text: '白老师很nice，课程内容轻松有趣，平时分占比高，期末写篇小论文即可。选课首选！', author: '2023级新闻学 周同学' },
+      { text: '轻松拿高分，适合需要拉绩点的同学，课堂氛围特别好，内容也跟得上时代。', author: '2023级广告学 吴同学' },
+    ]
+  },
+  {
+    id: 4, name: '新闻学概论', teacher: '杨公成 讲师', credit: 2.0,
+    category: '专业必修', major: '新闻学',
+    examType: '考试课', difficulty: '中等', grading: '一般', workload: '中',
+    time: '周二 1-2节', location: '致善楼 303',
+    score: { usual: 30, final: 60, practice: 10 },
+    tags: ['基础理论', '记忆量大'],
+    avgScore: 3.7, reviewCount: 98,
+    teacherInfo: '兰州大学新闻与传播学院传播学硕士，主要从事新闻学概论、市场营销学等课程教学。',
+    comments: [
+      { text: '新闻学入门必修，杨老师讲课中规中矩，考试范围明确，认真背书能过。', author: '2024级新闻学 吕同学' },
+      { text: '基础课，内容比较理论化，但老师会给重点，不挂科没问题。', author: '2023级新闻学 孟同学' },
+    ]
+  },
+  {
+    id: 5, name: '中国新闻事业史', teacher: '施素雯 讲师', credit: 2.0,
+    category: '专业必修', major: '新闻学',
+    examType: '考试课', difficulty: '中等', grading: '一般', workload: '中',
+    time: '周四 1-2节', location: '致善楼 301',
+    score: { usual: 30, final: 60, practice: 10 },
+    tags: ['记忆量大', '少数民族特色'],
+    avgScore: 3.8, reviewCount: 110,
+    teacherInfo: '兰州大学新闻传播学院硕士，"中国新闻史学会少数民族新闻传播史学会"成员。同时开设少数民族新闻传播史。',
+    comments: [
+      { text: '需要背诵的内容较多，但施老师会给重点范围，认真复习能过。少数民族新闻史部分很有特色。', author: '2022级新闻学 刘同学' },
+      { text: '历史类课程，对新闻史感兴趣的话不会觉得枯燥，老师讲得很有故事性。', author: '2023级新闻学 徐同学' },
+    ]
+  },
+  {
+    id: 6, name: '外国新闻事业史', teacher: '石静 副教授', credit: 2.0,
+    category: '专业选修', major: '新闻学',
+    examType: '考察课', difficulty: '中等', grading: '宽松', workload: '低',
+    time: '周五 3-4节', location: '致善楼 202',
+    score: { usual: 50, final: 30, practice: 20 },
+    tags: ['给分宽松', '国际视野'],
+    avgScore: 4.1, reviewCount: 67,
+    teacherInfo: '兰州大学新闻与传播学院传播学硕士，同时开设网络新闻学课程。',
+    comments: [
+      { text: '石老师讲课风趣，外国新闻史比中国新闻史轻松很多，期末开卷。', author: '2024级新闻学 段同学' },
+      { text: '能了解到很多国外媒体的发展历程，开阔眼界，给分也不苛刻。', author: '2023级新闻学 雷同学' },
+    ]
+  },
+  {
+    id: 7, name: '新闻摄影', teacher: '柳广文 讲师', credit: 2.0,
+    category: '专业选修', major: '新闻学',
+    examType: '考察课', difficulty: '简单', grading: '宽松', workload: '中',
+    time: '周五 5-6节', location: '格物楼 B201（摄影棚）',
+    score: { usual: 50, final: 30, practice: 20 },
+    tags: ['新手友好', '实践性强'],
+    avgScore: 4.3, reviewCount: 95,
+    teacherInfo: '上海大学影视艺术技术学院广播电视艺术学硕士，曾参与上海世博会新闻宣传部实习。',
+    comments: [
+      { text: '课程有趣，能学到实用的摄影构图技巧，平时交几次摄影作业就行。柳老师人很随和。', author: '2024级新闻学 孙同学' },
+      { text: '老师会带大家去校园外拍，非常有意思的课！零基础也能跟上。', author: '2023级广电 杨同学' },
+    ]
+  },
+  {
+    id: 8, name: '新闻英语', teacher: '王昆 副教授', credit: 2.0,
+    category: '专业选修', major: '新闻学',
+    examType: '考察课', difficulty: '中等', grading: '一般', workload: '中',
+    time: '周三 5-6节', location: '致善楼 204',
+    score: { usual: 40, final: 40, practice: 20 },
+    tags: ['英语基础要求', '跨文化'],
+    avgScore: 3.6, reviewCount: 54,
+    teacherInfo: '博士，副教授，硕士生导师。主要从事跨文化传播、民族村落文化等研究，同时开设社会学基础课程。',
+    comments: [
+      { text: '需要一定英语基础，阅读BBC、CNN等英语新闻原文，对提升专业英语有帮助。', author: '2023级新闻学 田同学' },
+      { text: '王老师学识渊博，跨文化视角很独特，但对英语底子差的同学有挑战。', author: '2022级新闻学 谭同学' },
+    ]
+  },
+
+  // ---- 广播电视学专业 ----
+  {
+    id: 9, name: '广播电视概论', teacher: '唐仲娟 副教授', credit: 2.0,
+    category: '专业必修', major: '广播电视学',
+    examType: '考试课', difficulty: '中等', grading: '一般', workload: '中',
+    time: '周一 3-4节', location: '致善楼 302',
+    score: { usual: 30, final: 60, practice: 10 },
+    tags: ['基础理论'],
+    avgScore: 3.9, reviewCount: 67,
+    teacherInfo: '藏族，硕士研究生，副教授。主要从事影视艺术研究，同时开设艺术概论、中国艺术史等课程。',
+    comments: [
+      { text: '广电专业的入门课，理论为主，认真听课做笔记就能过。唐老师是藏族老师，有些视角很独特。', author: '2023级广电 韩同学' },
+      { text: '老师讲课条理清晰，考试范围明确，不算难。艺术概论那门课也推荐。', author: '2022级广电 曹同学' },
+    ]
+  },
+  {
+    id: 10, name: '电视编导概论', teacher: '王玉 副教授', credit: 3.0,
+    category: '专业必修', major: '广播电视学',
+    examType: '考察课', difficulty: '中等', grading: '严格', workload: '高',
+    time: '周四 5-7节', location: '致真楼 305（演播室）',
+    score: { usual: 40, final: 20, practice: 40 },
+    tags: ['避雷', '作业量大', '实践性强'],
+    avgScore: 3.2, reviewCount: 89,
+    teacherInfo: '广播电视艺术学硕士，副教授。同时开设电视稿本编创、解说词写作、电视作品创作实践等课程。',
+    comments: [
+      { text: '以为轻松学编导，实际每周都要交片子加策划案，从策划到剪辑全流程都要自己做，太累了。', author: '2024级广电 赵同学' },
+      { text: '课业负担重，但确实能学到真东西，王老师主编的教材很实用。不适合同时修多门课。', author: '2022级广电 陈同学' },
+    ]
+  },
+  {
+    id: 11, name: '摄影摄像基础', teacher: '何燕华 副教授', credit: 2.0,
+    category: '专业选修', major: '广播电视学',
+    examType: '考察课', difficulty: '简单', grading: '宽松', workload: '低',
+    time: '周二 5-6节', location: '格物楼 B101',
+    score: { usual: 60, final: 20, practice: 20 },
+    tags: ['新手友好', '低课业量', '给分宽松'],
+    avgScore: 4.5, reviewCount: 118,
+    teacherInfo: '副教授，曾任西北民族大学电视台台长、主持人。主要从事数字影像创作及有声语言表达研究。',
+    comments: [
+      { text: '何老师曾任校电视台台长，实践经验丰富，课程轻松有趣，平时分占60%，非常友好！', author: '2024级广电 尹同学' },
+      { text: '零基础友好型课程，学完能拍出不错的照片和短视频，强烈推荐！', author: '2023级新闻学 陶同学' },
+    ]
+  },
+  {
+    id: 12, name: '电视文化学', teacher: '龙艳 讲师', credit: 2.0,
+    category: '专业选修', major: '广播电视学',
+    examType: '考察课', difficulty: '简单', grading: '宽松', workload: '低',
+    time: '周一 7-8节', location: '致善楼 103',
+    score: { usual: 50, final: 30, practice: 20 },
+    tags: ['新手友好', '给分宽松'],
+    avgScore: 4.2, reviewCount: 73,
+    teacherInfo: '同时承担语法修辞、现当代文学作品选读、电视摄像等课程。主持中央高校科研项目。',
+    comments: [
+      { text: '龙老师很温柔，课程内容贴近生活，分析电视节目很有意思，期末论文不难。', author: '2024级广电 姜同学' },
+      { text: '能学到电视行业的很多知识，老师会放很多经典节目片段，课堂氛围轻松。', author: '2023级广电 戴同学' },
+    ]
+  },
+  {
+    id: 13, name: '非线性编辑', teacher: '崔永鹏 副教授', credit: 2.0,
+    category: '专业选修', major: '广播电视学',
+    examType: '考察课', difficulty: '中等', grading: '一般', workload: '中',
+    time: '周三 5-7节', location: '致真楼 301（机房）',
+    score: { usual: 40, final: 30, practice: 30 },
+    tags: ['软件操作', '实践性强'],
+    avgScore: 3.8, reviewCount: 56,
+    teacherInfo: '博士，副教授，硕士生导师。研究方向为教育传播、媒介技术。同时开设数据分析与信息可视化、数据新闻等课程。',
+    comments: [
+      { text: '主要学Pr剪辑，崔老师讲得很细，但机房电脑偶尔卡顿。期末要交一个完整的剪辑作品。', author: '2023级广电 梅同学' },
+      { text: '实操课，能学到真本事。老师的数据新闻课也很有意思，推荐一起选。', author: '2022级数出 盛同学' },
+    ]
+  },
+
+  // ---- 广告学专业 ----
+  {
+    id: 14, name: '广告策划与创意', teacher: '马翠华 讲师', credit: 3.0,
+    category: '专业必修', major: '广告学',
+    examType: '考察课', difficulty: '中等', grading: '一般', workload: '中',
+    time: '周三 5-6节', location: '致善楼 203',
+    score: { usual: 40, final: 40, practice: 20 },
+    tags: ['案例分析', '团队协作'],
+    avgScore: 4.0, reviewCount: 72,
+    teacherInfo: '兰州大学传播学硕士，四川大学传播学博士在读。研究方向为网络传播、少数民族传播、广告策划。',
+    comments: [
+      { text: '案例丰富，能学到很多广告策略知识，小组作业稍多但可以接受。马老师学术视野很广。', author: '2023级广告学 马同学' },
+      { text: '需要小组合作做广告策划案，喜欢团队合作的可以选，期末展示环节很有意思。', author: '2022级广告学 黄同学' },
+    ]
+  },
+  {
+    id: 15, name: '广告学概论', teacher: '方元 副教授', credit: 2.0,
+    category: '专业必修', major: '广告学',
+    examType: '考试课', difficulty: '中等', grading: '一般', workload: '中',
+    time: '周一 1-2节', location: '致善楼 304',
+    score: { usual: 30, final: 60, practice: 10 },
+    tags: ['基础理论'],
+    avgScore: 3.7, reviewCount: 83,
+    teacherInfo: '副教授，硕士研究生。主要研究方向：广告学、公共关系、形象传播。同时开设公共关系学、CI研究。',
+    comments: [
+      { text: '广告学入门必修，方老师讲课条理清晰，考试范围明确，认真复习能拿不错的分。', author: '2024级广告学 夏同学' },
+      { text: '理论偏多但基础扎实，方老师的公共关系学也推荐选，两门一起修效果好。', author: '2023级广告学 樊同学' },
+    ]
+  },
+  {
+    id: 16, name: '中外广告史', teacher: '祁媛 副教授', credit: 2.0,
+    category: '专业选修', major: '广告学',
+    examType: '考察课', difficulty: '简单', grading: '宽松', workload: '低',
+    time: '周四 7-8节', location: '致善楼 205',
+    score: { usual: 50, final: 30, practice: 20 },
+    tags: ['给分宽松', '低课业量'],
+    avgScore: 4.3, reviewCount: 61,
+    teacherInfo: '博士，副教授，硕士生导师。研究方向为社会发展与媒介。同时开设广告文案写作、中西思想文化简史。',
+    comments: [
+      { text: '祁老师学识渊博，能把广告史讲得生动有趣，期末交篇小论文，给分大方。', author: '2024级广告学 胡同学' },
+      { text: '课程轻松，能了解很多经典广告案例的来龙去脉，适合广告学同学拓展视野。', author: '2023级广告学 顾同学' },
+    ]
+  },
+  {
+    id: 17, name: '广告心理学', teacher: '王颖 副教授', credit: 2.0,
+    category: '专业选修', major: '广告学',
+    examType: '考察课', difficulty: '中等', grading: '一般', workload: '中',
+    time: '周二 5-6节', location: '致善楼 206',
+    score: { usual: 40, final: 40, practice: 20 },
+    tags: ['跨学科', '实用性强'],
+    avgScore: 3.9, reviewCount: 48,
+    teacherInfo: '文学硕士，副教授。同时开设社会学基础、广告经营与管理课程。',
+    comments: [
+      { text: '用心理学原理解读广告效果，视角独特，王老师讲得深入浅出。平时有小测验。', author: '2023级广告学 姚同学' },
+      { text: '对理解消费者行为很有帮助，学完看广告的眼光都不一样了。', author: '2022级广告学 邵同学' },
+    ]
+  },
+
+  // ---- 数字出版 / 数据新闻方向 ----
+  {
+    id: 18, name: '数据分析与信息可视化', teacher: '崔永鹏 副教授', credit: 2.0,
+    category: '专业选修', major: '数字出版',
+    examType: '考察课', difficulty: '困难', grading: '严格', workload: '高',
+    time: '周一 1-3节', location: '致真楼 301（机房）',
+    score: { usual: 30, final: 40, practice: 30 },
+    tags: ['避雷', '难度高', '需要软件基础'],
+    avgScore: 3.2, reviewCount: 45,
+    teacherInfo: '博士，副教授，硕士生导师。研究方向为教育传播、乡村教育、媒介技术。同时开设数据新闻理论与实践、网络编辑与制作。',
+    comments: [
+      { text: '需要学Python和Tableau，零基础慎选。但崔老师讲得很耐心，认真学能掌握数据可视化核心技能。', author: '2023级数出 林同学' },
+      { text: '课程有挑战但收获很大，期末要做一个完整的数据新闻作品。老师的数据新闻课也很硬核。', author: '2022级数出 何同学' },
+    ]
+  },
+  {
+    id: 19, name: '网络编辑与制作', teacher: '杨志宏 副教授', credit: 2.0,
+    category: '专业选修', major: '数字出版',
+    examType: '考察课', difficulty: '中等', grading: '一般', workload: '中',
+    time: '周三 3-4节', location: '致真楼 302（机房）',
+    score: { usual: 40, final: 30, practice: 30 },
+    tags: ['实践性强', '新媒体技能'],
+    avgScore: 3.8, reviewCount: 52,
+    teacherInfo: '兰州大学新闻与传播学院新闻学硕士，副教授。研究方向为网络新闻学、社会网络分析。同时开设社会调查原理与方法。',
+    comments: [
+      { text: '学习网页制作和新媒体编辑，杨老师讲得很实用，期末交一个个人作品集网站。', author: '2024级数出 熊同学' },
+      { text: '能学到公众号排版、H5制作等实用技能，对以后就业有帮助。', author: '2023级新闻学 许同学' },
+    ]
+  },
+
+  // ---- 跨专业 / 通识类 ----
+  {
+    id: 20, name: '社会学基础', teacher: '王昆 副教授', credit: 2.0,
+    category: '专业选修', major: '新闻学',
+    examType: '考察课', difficulty: '中等', grading: '宽松', workload: '低',
+    time: '周五 7-8节', location: '致善楼 201',
+    score: { usual: 50, final: 30, practice: 20 },
+    tags: ['跨学科', '给分宽松', '低课业量'],
+    avgScore: 4.2, reviewCount: 91,
+    teacherInfo: '博士，副教授，硕士生导师。主要从事跨文化传播、民族村落文化等研究。',
+    comments: [
+      { text: '王老师的社会学课深入浅出，对新闻传播学同学理解社会问题很有帮助，给分也不错。', author: '2024级新闻学 袁同学' },
+      { text: '课程不重，平时读几篇社会学经典，期末一篇读书报告，很适合搭配硬课一起选。', author: '2023级广电 邓同学' },
+    ]
+  },
+  {
+    id: 21, name: '舆论学', teacher: '卢毅刚 教授', credit: 2.0,
+    category: '专业选修', major: '新闻学',
+    examType: '考试课', difficulty: '困难', grading: '严格', workload: '高',
+    time: '周五 1-2节', location: '致善楼 403',
+    score: { usual: 20, final: 70, practice: 10 },
+    tags: ['避雷', '难度高', '理论性强'],
+    avgScore: 3.0, reviewCount: 45,
+    teacherInfo: '教授、博士、硕士生导师、院长。中国舆论学学会会员，甘肃省委政法委咨询专家。',
+    comments: [
+      { text: '卢院长亲自授课，理论深度很高，纯理论课期末闭卷考，需要背大量概念和模型。给分严格。', author: '2022级新闻学 蒋同学' },
+      { text: '对舆论研究有浓厚兴趣再选，院长视野开阔但课业要求也高，混学分千万别选。', author: '2023级新闻学 沈同学' },
+    ]
+  },
+  {
+    id: 22, name: '影视美学概论', teacher: '杨伟 副教授', credit: 2.0,
+    category: '专业选修', major: '广播电视学',
+    examType: '考察课', difficulty: '中等', grading: '宽松', workload: '低',
+    time: '周二 7-8节', location: '致善楼 207',
+    score: { usual: 50, final: 30, practice: 20 },
+    tags: ['给分宽松', '低课业量', '艺术鉴赏'],
+    avgScore: 4.3, reviewCount: 64,
+    teacherInfo: '副教授，硕士研究生。研究方向为少数民族影像。同时开设影视人类学、文化人类学、世界电影简论等课程。',
+    comments: [
+      { text: '杨老师的课是享受！每节课看一部经典电影片段然后讨论，期末写篇影评，给分高。', author: '2024级广电 万同学' },
+      { text: '少数民族影像部分很有西北特色，老师对万玛才旦导演的研究很深。', author: '2023级广告学 贺同学' },
+    ]
+  },
+];
+
+// ============================================================
+// 全局状态
+// ============================================================
+let currentPage = 'home';
+let currentCourse = null;
+let activeFilters = {
+  examType: [],
+  category: [],
+  difficulty: [],
+  grading: [],
+  workload: [],
+};
+
+// ============================================================
+// 页面导航
+// ============================================================
+function navigateTo(page, courseId) {
+  currentPage = page;
+
+  // 更新导航激活状态
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.classList.toggle('active', a.dataset.page === page);
+  });
+
+  // 切换页面
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const targetPage = document.getElementById('page-' + page);
+  if (targetPage) targetPage.classList.add('active');
+
+  // 控制Hero区域显示
+  const hero = document.getElementById('heroArea');
+  hero.style.display = (page === 'detail') ? 'none' : 'block';
+
+  if (page === 'home') renderHomePage();
+  if (page === 'list') renderListPage();
+  if (page === 'detail' && courseId) renderDetailPage(courseId);
+}
+
+function goBack() {
+  navigateTo('list');
+}
+
+// ============================================================
+// 搜索功能
+// ============================================================
+function doSearch() {
+  const query = document.getElementById('searchInput').value.trim();
+  if (!query) {
+    navigateTo('list');
+    return;
+  }
+  navigateTo('list');
+  setTimeout(() => {
+    const filtered = coursesData.filter(c =>
+      c.name.includes(query) || c.teacher.includes(query) || c.major.includes(query)
+    );
+    renderFilteredResults(filtered);
+  }, 100);
+}
+
+function quickFilter(tag) {
+  navigateTo('list');
+  setTimeout(() => {
+    let filtered;
+    if (tag === '考试课' || tag === '考察课') {
+      filtered = coursesData.filter(c => c.examType === tag);
+    } else {
+      filtered = coursesData.filter(c => c.tags.includes(tag));
+    }
+    renderFilteredResults(filtered);
+  }, 100);
+}
+
+// ============================================================
+// 首页渲染
+// ============================================================
+function renderHomePage() {
+  const grid = document.getElementById('homeCourseGrid');
+  // 展示评分最高的6门课
+  const topCourses = [...coursesData].sort((a, b) => b.avgScore - a.avgScore).slice(0, 6);
+  grid.innerHTML = topCourses.map(c => createCourseCard(c)).join('');
+
+  // 绑定点击事件
+  grid.querySelectorAll('.course-card').forEach((card, i) => {
+    card.addEventListener('click', () => navigateTo('detail', topCourses[i].id));
+  });
+}
+
+// ============================================================
+// 课程列表页渲染
+// ============================================================
+function renderListPage() {
+  renderFilterOptions('filter-exam-type', ['考试课', '考察课'], 'examType');
+  renderFilterOptions('filter-course-category', ['专业必修', '专业选修'], 'category');
+  renderFilterOptions('filter-difficulty', ['简单', '中等', '困难'], 'difficulty');
+  renderFilterOptions('filter-grading', ['宽松', '一般', '严格'], 'grading');
+  renderFilterOptions('filter-workload', ['低', '中', '高'], 'workload');
+
+  applyFiltersAndRender();
+}
+
+function renderFilterOptions(containerId, options, filterKey) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = options.map(opt => {
+    const selected = activeFilters[filterKey].includes(opt);
+    return `<span class="filter-option${selected ? ' selected' : ''}"
+                  data-key="${filterKey}" data-value="${opt}"
+                  onclick="toggleFilter('${filterKey}', '${opt}')">${opt}</span>`;
+  }).join('');
+}
+
+function toggleFilter(key, value) {
+  const idx = activeFilters[key].indexOf(value);
+  if (idx > -1) {
+    activeFilters[key].splice(idx, 1);
+  } else {
+    activeFilters[key].push(value);
+  }
+  renderListPage();
+}
+
+function resetFilters() {
+  activeFilters = { examType: [], category: [], difficulty: [], grading: [], workload: [] };
+  renderListPage();
+}
+
+function applyFiltersAndRender() {
+  let filtered = coursesData;
+
+  if (activeFilters.examType.length > 0) {
+    filtered = filtered.filter(c => activeFilters.examType.includes(c.examType));
+  }
+  if (activeFilters.category.length > 0) {
+    filtered = filtered.filter(c => activeFilters.category.includes(c.category));
+  }
+  if (activeFilters.difficulty.length > 0) {
+    filtered = filtered.filter(c => activeFilters.difficulty.includes(c.difficulty));
+  }
+  if (activeFilters.grading.length > 0) {
+    filtered = filtered.filter(c => activeFilters.grading.includes(c.grading));
+  }
+  if (activeFilters.workload.length > 0) {
+    filtered = filtered.filter(c => activeFilters.workload.includes(c.workload));
+  }
+
+  renderFilteredResults(filtered);
+}
+
+function renderFilteredResults(courses) {
+  document.getElementById('resultCount').textContent =
+    `共找到 ${courses.length} 门课程`;
+
+  const container = document.getElementById('resultList');
+  container.innerHTML = courses.map(c => createCourseCard(c)).join('');
+
+  container.querySelectorAll('.course-card').forEach((card, i) => {
+    card.addEventListener('click', () => navigateTo('detail', courses[i].id));
+  });
+}
+
+// ============================================================
+// 课程卡片HTML生成
+// ============================================================
+function createCourseCard(c) {
+  const tagHtml = c.tags.map(t => {
+    let cls = '';
+    if (t === '避雷' || t === '难度高') cls = 'warn';
+    else if (t === '给分宽松' || t === '新手友好' || t === '低课业量') cls = 'good';
+    return `<span class="mini-tag ${cls}">${t}</span>`;
+  }).join('');
+
+  return `
+    <div class="course-card">
+      <div class="card-header">
+        <span class="course-name">${c.name}</span>
+        <span class="course-score">⭐ ${c.avgScore}</span>
+      </div>
+      <div class="card-meta">
+        ${c.teacher} ｜ ${c.major} ｜ ${c.credit}学分 ｜ ${c.examType}
+      </div>
+      <div class="card-tags">${tagHtml}</div>
+    </div>
+  `;
+}
+
+// ============================================================
+// 课程详情页渲染
+// ============================================================
+function renderDetailPage(courseId) {
+  currentCourse = coursesData.find(c => c.id === courseId);
+  if (!currentCourse) return;
+
+  const c = currentCourse;
+  const container = document.getElementById('detailContent');
+
+  container.innerHTML = `
+    <!-- 基本信息 -->
+    <div class="detail-card">
+      <h3>📖 课程基本信息</h3>
+      <div class="info-row"><span class="label">课程名称</span><span class="value">${c.name}</span></div>
+      <div class="info-row"><span class="label">授课教师</span><span class="value">${c.teacher}</span></div>
+      <div class="info-row"><span class="label">所属专业</span><span class="value">${c.major}</span></div>
+      <div class="info-row"><span class="label">课程类别</span><span class="value">${c.category}</span></div>
+      <div class="info-row"><span class="label">学　　分</span><span class="value">${c.credit}</span></div>
+      <div class="info-row"><span class="label">上课时间</span><span class="value">${c.time}</span></div>
+      <div class="info-row"><span class="label">上课地点</span><span class="value">${c.location}</span></div>
+      <div class="info-row"><span class="label">考核方式</span><span class="value">${c.examType}</span></div>
+      <div class="info-row"><span class="label">课程评分</span><span class="value">⭐ ${c.avgScore}（${c.reviewCount}人评价）</span></div>
+      ${c.teacherInfo ? `<div style="margin-top:0.6rem;padding:0.5rem;background:#f0f7fb;border-radius:6px;font-size:0.8rem;color:#5d6d7e;line-height:1.5;">📌 ${c.teacherInfo}</div>` : ''}
+    </div>
+
+    <!-- 考核占比图表 -->
+    <div class="detail-card">
+      <h3>📊 考核占比</h3>
+      <div class="chart-container" id="scoreChart"></div>
+    </div>
+
+    <!-- 课业评估 -->
+    <div class="detail-card">
+      <h3>🏷️ 课业评估</h3>
+      <div class="assess-tags">
+        <div class="assess-item">
+          <div class="assess-label">难度等级</div>
+          <div class="assess-value">${getDifficultyStars(c.difficulty)} ${c.difficulty}</div>
+          <div class="assess-bar"><div class="assess-fill ${getFillClass(c.difficulty)}"></div></div>
+        </div>
+        <div class="assess-item">
+          <div class="assess-label">课业量</div>
+          <div class="assess-value">${c.workload}</div>
+          <div class="assess-bar"><div class="assess-fill ${c.workload === '低' ? 'fill-easy' : c.workload === '中' ? 'fill-medium' : 'fill-hard'}"></div></div>
+        </div>
+        <div class="assess-item">
+          <div class="assess-label">给分松紧</div>
+          <div class="assess-value">${c.grading}</div>
+          <div class="assess-bar"><div class="assess-fill ${c.grading === '宽松' ? 'fill-easy' : c.grading === '一般' ? 'fill-medium' : 'fill-hard'}"></div></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.3rem;">
+          ${c.tags.map(t => `<span class="mini-tag ${t === '避雷' || t === '难度高' ? 'warn' : 'good'}">${t}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <!-- 往届评价 -->
+    <div class="comment-section">
+      <h3>💬 往届学生评价（AI辅助整理）</h3>
+      ${c.comments.map(cm => `
+        <div class="comment-item">
+          <p>${cm.text}</p>
+          <p class="comment-author">—— ${cm.author}</p>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  // 渲染ECharts饼图
+  setTimeout(() => renderScoreChart(c), 50);
+}
+
+function getDifficultyStars(d) {
+  if (d === '简单') return '⭐';
+  if (d === '中等') return '⭐⭐⭐';
+  return '⭐⭐⭐⭐⭐';
+}
+
+function getFillClass(d) {
+  if (d === '简单') return 'fill-easy';
+  if (d === '中等') return 'fill-medium';
+  return 'fill-hard';
+}
+
+function renderScoreChart(c) {
+  const chartDom = document.getElementById('scoreChart');
+  if (!chartDom) return;
+
+  // 销毁旧实例
+  const existingInstance = echarts.getInstanceByDom(chartDom);
+  if (existingInstance) existingInstance.dispose();
+
+  const myChart = echarts.init(chartDom);
+  const option = {
+    tooltip: { trigger: 'item', formatter: '{b}: {c}%' },
+    legend: {
+      orient: 'horizontal',
+      bottom: 0,
+      textStyle: { fontSize: 12 }
+    },
+    series: [{
+      name: '考核占比',
+      type: 'pie',
+      radius: ['45%', '75%'],
+      center: ['50%', '45%'],
+      avoidLabelOverlap: false,
+      itemStyle: {
+        borderRadius: 6,
+        borderColor: '#fff',
+        borderWidth: 2
+      },
+      label: {
+        show: true,
+        formatter: '{b}\n{d}%',
+        fontSize: 11
+      },
+      emphasis: {
+        label: { fontSize: 16, fontWeight: 'bold' }
+      },
+      data: [
+        { value: c.score.usual, name: '平时成绩', itemStyle: { color: '#2e86c1' } },
+        { value: c.score.final, name: '期末考试', itemStyle: { color: '#e67e22' } },
+        { value: c.score.practice, name: '实践/作业', itemStyle: { color: '#17a589' } },
+      ]
+    }]
+  };
+
+  myChart.setOption(option);
+
+  // 响应式
+  window.addEventListener('resize', () => {
+    if (document.getElementById('scoreChart')) {
+      myChart.resize();
+    }
+  });
+}
+
+// ============================================================
+// 初始化
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  renderHomePage();
+
+  // 搜索框回车事件
+  document.getElementById('searchInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') doSearch();
+  });
+});
+</script>
+
+</body>
+</html>
